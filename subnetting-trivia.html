@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<!--Created by Stan Pieklo and Claude AI Sonet 5.5 on 9/26/26; updated 12/12/26 add a home button-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Network Subnetting Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #071316;
+    --bg-deep: #040d0f;
+    --panel: #0f2229;
+    --panel-border: #1c3841;
+    --panel-hover: #143039;
+    --panel-played: #0a1519;
+    --amber: #ffb627;
+    --amber-dim: #7a5f22;
+    --cyan: #2dd4bf;
+    --cyan-dim: #144943;
+    --text: #eaf4f2;
+    --text-dim: #5f7b81;
+    --text-mid: #9fb8bd;
+    --danger: #e2634f;
+    --radius: 10px;
+    --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    min-height: 100%;
+    background-image:
+      linear-gradient(rgba(45,212,191,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45,212,191,0.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    background-attachment: fixed;
+  }
+
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+  #app {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 20px 48px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 4px 16px;
+    background: linear-gradient(var(--bg) 78%, transparent);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--cyan);
+    letter-spacing: 0.02em;
+  }
+
+  .brand .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+
+  .btn {
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--text-mid);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+  .btn:hover { border-color: var(--cyan); color: var(--text); background: var(--panel-hover); }
+  .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  .btn-amber {
+    border-color: var(--amber-dim);
+    color: var(--amber);
+  }
+  .btn-amber:hover { border-color: var(--amber); }
+
+  /* ---------- Scoreboard ---------- */
+  .scoreboard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .team-card {
+    flex: 1 1 160px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .team-card input.team-name {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    width: 100%;
+    padding: 0;
+  }
+  .team-card input.team-name:focus-visible { outline: 1px solid var(--cyan); border-radius: 3px; }
+
+  .team-score {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--amber);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .team-remove {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .team-remove:hover { color: var(--danger); }
+
+  .add-team {
+    flex: 0 0 auto;
+    align-self: center;
+  }
+
+  /* ---------- Board ---------- */
+  .board-wrap {
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
+    gap: 8px;
+    min-width: 780px;
+  }
+
+  .category-head {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--amber);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cell {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--cyan);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 22px 10px;
+    text-align: center;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .cell:hover:not(.played) {
+    background: var(--panel-hover);
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+  }
+  .cell:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  .cell.played {
+    color: var(--text-dim);
+    background: var(--panel-played);
+    cursor: default;
+    border-style: dashed;
+  }
+
+  .cell.played .check {
+    font-size: 15px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+
+  .board-footer {
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  /* ---------- Question overlay ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 9, 11, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+  }
+  .overlay.hidden { display: none; }
+
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    text-align: center;
+  }
+
+  .card .tag {
+    font-family: var(--font-mono);
+    color: var(--amber);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .card .question {
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .card .answer {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 19px;
+    line-height: 1.5;
+    padding: 16px;
+    background: var(--cyan-dim);
+    border-radius: 8px;
+    margin-bottom: 24px;
+    display: none;
+  }
+  .card .answer.shown { display: block; }
+
+  .card-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .award-row {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .award-row.shown { display: flex; }
+
+  .award-row .btn { border-color: var(--panel-border); }
+  .award-row .btn:hover { border-color: var(--amber); color: var(--amber); }
+
+  .back-btn {
+    margin-top: 4px;
+  }
+
+  /* ---------- Intro ---------- */
+  .intro {
+    text-align: center;
+    padding: 70px 16px 30px;
+  }
+  .intro .kicker {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .intro h1 {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 7vw, 56px);
+    font-weight: 700;
+    margin: 0 0 12px;
+  }
+  .intro p {
+    color: var(--text-mid);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto 30px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 18px; }
+    .card .question { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATEGORIES = ["Subnet Basics", "Binary & Math", "CIDR Notation", "VLSM", "Troubleshooting"];
+  var VALUES = [100, 200, 300, 400, 500];
+
+  var DATA = {
+    "Subnet Basics": {
+      100: { q: "What does CIDR stand for?", a: "Classless Inter-Domain Routing." },
+      200: { q: "How many bits are in an IPv4 address?", a: "32 bits." },
+      300: { q: "What is the default subnet mask for a Class C network?", a: "255.255.255.0." },
+      400: { q: "What is the purpose of subnetting?", a: "To divide a network into smaller, efficient segments." },
+      500: { q: "What is the broadcast address of 192.168.5.0/24?", a: "192.168.5.255." }
+    },
+    "Binary & Math": {
+      100: { q: "Convert 8 to binary.", a: "00001000." },
+      200: { q: "How many hosts does a /29 support?", a: "6 usable hosts." },
+      300: { q: "What is the block size for a /27?", a: "32." },
+      400: { q: "Convert 255.255.255.224 to CIDR.", a: "/27." },
+      500: { q: "Convert 11000000 10101000 00001010 00000000 to decimal.", a: "192.168.10.0." }
+    },
+    "CIDR Notation": {
+      100: { q: "What does /24 mean?", a: "24 bits are network bits." },
+      200: { q: "What is the subnet mask for /26?", a: "255.255.255.192." },
+      300: { q: "How many subnets does /28 create in a /24?", a: "16 subnets." },
+      400: { q: "What is the network address of 10.0.5.77/16?", a: "10.0.0.0." },
+      500: { q: "What is the usable host range of 172.16.8.0/22?", a: "172.16.8.1\u2013172.16.11.254." }
+    },
+    "VLSM": {
+      100: { q: "What does VLSM stand for?", a: "Variable Length Subnet Masking." },
+      200: { q: "Which subnet size is needed for 50 hosts?", a: "/26." },
+      300: { q: "Which subnet size is needed for 10 hosts?", a: "/28." },
+      400: { q: "What is the next subnet after 192.168.1.64/27?", a: "192.168.1.96/27." },
+      500: { q: "What is the smallest subnet that supports 500 hosts?", a: "/23." }
+    },
+    "Troubleshooting": {
+      100: { q: "What happens if two subnets overlap?", a: "Routing conflicts occur." },
+      200: { q: "What is wrong if a host has an IP outside the subnet range?", a: "It cannot communicate properly." },
+      300: { q: "What causes an incorrect default gateway?", a: "Traffic cannot leave the local network." },
+      400: { q: "Why might a /30 be used on a router link?", a: "It provides exactly 2 usable IPs." },
+      500: { q: "Identify the issue: 10.0.1.0/24 and 10.0.1.128/25.", a: "They overlap." }
+    }
+  };
+
+  var STORAGE_KEY = "subnetting-jeopardy-state-v1";
+
+  function loadState() {
+    // Always start fresh; nothing is read from storage.
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    return { started: false, played: {}, teams: [{ name: "Team 1", score: 0 }, { name: "Team 2", score: 0 }] };
+  }
+
+  function saveState() {
+    // Intentionally empty: progress is not saved between sessions.
+  }
+
+  var state = loadState();
+  var current = null; // { cat, val }
+
+  var app = document.getElementById("app");
+
+  function cellKey(cat, val) { return cat + "::" + val; }
+
+  function allPlayed() {
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      for (var v = 0; v < VALUES.length; v++) {
+        if (!state.played[cellKey(CATEGORIES[c], VALUES[v])]) return false;
+      }
+    }
+    return true;
+  }
+
+  function render() {
+    if (!state.started) {
+      renderIntro();
+    } else {
+      renderBoard();
+    }
+  }
+
+  function renderIntro() {
+    app.innerHTML =
+      '<div class="intro">' +
+        '<div class="kicker">IPv4 Addressing &amp; Subnetting</div>' +
+        '<h1>Network Subnetting Trivia</h1>' +
+        '<p>Five categories, five point values each. Pick a square, work the math before revealing, then head back to the board &mdash; answered squares stay marked so everyone can see what\u2019s left.</p>' +
+        '<button class="btn btn-amber" id="start-btn" style="font-size:15px; padding:12px 22px;">Start game</button>' +
+        '<div style="margin-top:18px;"><a class="btn" href="https://cybit-prof.github.io">&larr; Home</a></div>' +
+      '</div>';
+    document.getElementById("start-btn").addEventListener("click", function () {
+      state.started = true;
+      saveState();
+      render();
+    });
+  }
+
+  function renderBoard() {
+    var html = '<div class="topbar">' +
+        '<div class="brand"><span class="kicker">Network Subnetting</span><span class="title">Trivia Board</span></div>' +
+        '<div class="topbar-actions">' +
+          '<a class="btn" id="home-link" href="https://cybit-prof.github.io">&larr; Home</a>' +
+          '<button class="btn" id="reset-btn">Reset game</button>' +
+        '</div>' +
+      '</div>';
+
+    html += '<div class="scoreboard" id="scoreboard"></div>';
+
+    html += '<div class="board-wrap"><div class="board">';
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      html += '<div class="category-head">' + escapeHtml(CATEGORIES[c]) + '</div>';
+    }
+    for (var v = 0; v < VALUES.length; v++) {
+      for (var c2 = 0; c2 < CATEGORIES.length; c2++) {
+        var cat = CATEGORIES[c2], val = VALUES[v];
+        var played = !!state.played[cellKey(cat, val)];
+        html += '<button class="cell' + (played ? ' played' : '') + '" ' +
+          'data-cat="' + escapeAttr(cat) + '" data-val="' + val + '"' +
+          (played ? ' aria-disabled="true"' : '') + '>' +
+          (played ? '<span class="check">Answered</span>' : val) +
+          '</button>';
+      }
+    }
+    html += '</div></div>';
+
+    html += '<div class="board-footer" id="progress-note"></div>';
+
+    html += '<div class="overlay hidden" id="overlay">' +
+      '<div class="card">' +
+        '<div class="tag" id="card-tag"></div>' +
+        '<div class="question" id="card-question"></div>' +
+        '<div class="answer" id="card-answer"></div>' +
+        '<div class="card-actions" id="reveal-row">' +
+          '<button class="btn btn-amber" id="reveal-btn">Reveal answer</button>' +
+        '</div>' +
+        '<div class="award-row" id="award-row"></div>' +
+        '<button class="btn back-btn" id="back-btn">Back to board</button>' +
+      '</div>' +
+    '</div>';
+
+    app.innerHTML = html;
+
+    renderScoreboard();
+    updateProgressNote();
+
+    document.getElementById("reset-btn").addEventListener("click", onReset);
+    document.getElementById("home-link").addEventListener("click", function (e) {
+      var hasProgress = Object.keys(state.played).length > 0 ||
+        state.teams.some(function (t) { return t.score !== 0; });
+      if (hasProgress && !confirm("Leave the game? Progress isn\u2019t saved and will be lost.")) {
+        e.preventDefault();
+      }
+    });
+    document.querySelectorAll(".cell:not(.played)").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openQuestion(btn.getAttribute("data-cat"), parseInt(btn.getAttribute("data-val"), 10));
+      });
+    });
+  }
+
+  function updateProgressNote() {
+    var note = document.getElementById("progress-note");
+    if (!note) return;
+    if (allPlayed()) {
+      note.textContent = "All 25 questions answered \u2014 check the scoreboard for the winner.";
+    } else {
+      var count = Object.keys(state.played).length;
+      note.textContent = count + " of 25 answered";
+    }
+  }
+
+  function renderScoreboard() {
+    var el = document.getElementById("scoreboard");
+    var html = "";
+    state.teams.forEach(function (team, i) {
+      html += '<div class="team-card">' +
+        '<input class="team-name" data-idx="' + i + '" value="' + escapeAttr(team.name) + '" aria-label="Team name">' +
+        '<span class="team-score">' + team.score + '</span>' +
+        (state.teams.length > 1 ? '<button class="team-remove" data-idx="' + i + '" title="Remove team" aria-label="Remove team">&times;</button>' : '') +
+        '</div>';
+    });
+    html += '<button class="btn add-team" id="add-team-btn">+ Add team</button>';
+    el.innerHTML = html;
+
+    el.querySelectorAll(".team-name").forEach(function (input) {
+      input.addEventListener("change", function () {
+        var idx = parseInt(input.getAttribute("data-idx"), 10);
+        state.teams[idx].name = input.value.trim() || ("Team " + (idx + 1));
+        saveState();
+      });
+    });
+    el.querySelectorAll(".team-remove").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        state.teams.splice(idx, 1);
+        saveState();
+        renderScoreboard();
+      });
+    });
+    var addBtn = document.getElementById("add-team-btn");
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        if (state.teams.length >= 6) return;
+        state.teams.push({ name: "Team " + (state.teams.length + 1), score: 0 });
+        saveState();
+        renderScoreboard();
+      });
+    }
+  }
+
+  function openQuestion(cat, val) {
+    current = { cat: cat, val: val };
+    var entry = DATA[cat][val];
+
+    document.getElementById("card-tag").textContent = cat + " \u2014 " + val;
+    document.getElementById("card-question").textContent = entry.q;
+
+    var answerEl = document.getElementById("card-answer");
+    answerEl.textContent = entry.a;
+    answerEl.classList.remove("shown");
+
+    document.getElementById("reveal-row").style.display = "flex";
+    var awardRow = document.getElementById("award-row");
+    awardRow.classList.remove("shown");
+    awardRow.innerHTML = "";
+
+    var overlay = document.getElementById("overlay");
+    overlay.classList.remove("hidden");
+
+    var revealBtn = document.getElementById("reveal-btn");
+    revealBtn.onclick = function () {
+      answerEl.classList.add("shown");
+      document.getElementById("reveal-row").style.display = "none";
+      buildAwardRow(val);
+    };
+
+    document.getElementById("back-btn").onclick = closeQuestion;
+  }
+
+  function buildAwardRow(val) {
+    var awardRow = document.getElementById("award-row");
+    var html = "";
+    state.teams.forEach(function (team, i) {
+      html += '<button class="btn award-btn" data-idx="' + i + '">+' + val + ' ' + escapeHtml(team.name) + '</button>';
+    });
+    html += '<button class="btn" id="no-score-btn">No score</button>';
+    awardRow.innerHTML = html;
+    awardRow.classList.add("shown");
+
+    awardRow.querySelectorAll(".award-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        state.teams[idx].score += val;
+        markPlayedAndClose();
+      });
+    });
+    document.getElementById("no-score-btn").addEventListener("click", markPlayedAndClose);
+  }
+
+  function markPlayedAndClose() {
+    if (current) {
+      state.played[cellKey(current.cat, current.val)] = true;
+      saveState();
+    }
+    closeQuestion();
+  }
+
+  function closeQuestion() {
+    // "Back to board" without scoring still marks the square played,
+    // so the board always reflects what's been shown.
+    if (current) {
+      state.played[cellKey(current.cat, current.val)] = true;
+      saveState();
+    }
+    document.getElementById("overlay").classList.add("hidden");
+    current = null;
+    renderBoard();
+  }
+
+  function onReset() {
+    if (!confirm("Reset the board and scores?")) return;
+    state = { started: true, played: {}, teams: state.teams.map(function (t) { return { name: t.name, score: 0 }; }) };
+    saveState();
+    render();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  render();
+})();
+</script>
+</body>
+</html>
