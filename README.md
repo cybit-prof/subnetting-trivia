@@ -1,2 +1,3 @@
-# subnetting-jeopardy  
-Game is based on Jeopardy with topics on network subnetting.  
+# subnetting-trivia  
+Trivia game based on IPv4 subnetting.  
+
